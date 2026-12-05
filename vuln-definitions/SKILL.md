@@ -124,6 +124,7 @@ ChromeOS 系统镜像、iOS WebKit 壳不当本专项。
 | **[references/web-vuln-types.md](references/web-vuln-types.md)** | Web 形态主表 W1–W14：形态 → 主类型 → 条款锚点倾向 |
 | **[references/web-asset-scope.md](references/web-asset-scope.md)** | 资产分桶（`web_asset`）与合格判定（`web_scope`）、悬空资源、多域与多租户边界 |
 | **[references/web-gates.md](references/web-gates.md)** | 五步门禁 Gate T / S / E / C / R 与门禁结论 |
+| **[references/terminal-harm.md](references/terminal-harm.md)** | 终态门槛：类型名不是 finding；手法必须先有已发生的结果 |
 | **[references/web-vendor-rules.md](references/web-vendor-rules.md)** | 目标程序规则模板与约定（`vendor-<program>.md` 只加文件不开 plugin） |
 
 程序规则文件与通用语义冲突时，**以程序规则为准**（仅限资产范围 / 环境口径 / 档位表 / 方式纪律；类型定义与档位语义不回退）。
@@ -131,7 +132,7 @@ ChromeOS 系统镜像、iOS WebKit 壳不当本专项。
 ## 定级工作流（每次 finding 必走）
 
 ```
-0. 先排除（见上文「先排除，再定级」）。纯信息 → Fact。证据不足 → 待核。响应无害但请求已改受保护设置 → 不排除。不得先按类型条款或 §7 矩阵取分
+0. 先排除（见上文「先排除，再定级」）。Web 目标同时按 `references/terminal-harm.md` 写终态。纯信息 → Fact。证据不足 → 待核。响应无害但请求已改受保护设置 → 不排除。类型名本身不得写 finding。不得先按类型条款或 §7 矩阵取分
 1. 未排除时，确认现象是否符合某一类「漏洞定义」
 2. 写清：攻击者是谁、需要什么前提、能造成什么影响
 3. 打开该类 references/<type>.md，从上到下匹配 Critical → High → Medium → None
