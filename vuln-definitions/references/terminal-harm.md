@@ -31,4 +31,4 @@
 
 同一条链只报终态一条。手法不另开 finding。
 
-纯信息与待核的界限见 `severity-levels.md` §4。Web 形态见 `web-vuln-types.md`。
+纯信息与待核的界限见 `severity-levels.md` §4。Web 形态见 `web-vuln-types.md`。各类型的具体场景写在该文件的「典型场景」。

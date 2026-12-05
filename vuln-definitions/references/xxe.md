@@ -19,6 +19,13 @@
 - XXE 转 SSRF 仍归本类型（优先级 `xxe > ssrf`），定级按 SSRF 落点实害
 - 客户端（App / 浏览器）侧 XML 解析 → 走对应域插件（`vuln-definitions-mobile` / `vuln-definitions-chrome`）
 
+### 典型场景
+
+- 上传或 SOAP 中的 XML 读到密钥或生产配置 → C1
+- 外部实体转到 metadata，并读到临时凭证 → C2
+- 盲 XXE 已外带敏感数据片段 → H2
+- 解析器只访问了攻击者自己的主机 → 不成立
+
 ---
 
 ## 2. 严重（Critical）
