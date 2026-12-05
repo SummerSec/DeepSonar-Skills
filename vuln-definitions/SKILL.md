@@ -45,13 +45,19 @@ description: "漏洞定义模块。定义 injection/rce/ssrf/authz/deserializati
 | 中危 | `medium` | 真实弱点，影响 **有限** 或利用链不完整，单独不足以重大事故 |
 | 无危害 | `none` | 不构成可利用安全漏洞，或仅理论/不可达/已有效防护 |
 
+**先排除，再定级（强制，先于下列 1–5、类型条款与 §7 矩阵）**：
+
+- 纯信息必须同时满足三条：请求只读、内容可公开、没有已证实的安全影响（无状态改写、无非公开数据、无权限变化）。三条都有证据才记 Fact，定级 `none`，不得写入 finding。
+- 响应只有版本号或健康状态，但请求已改受保护设置 → 不排除，进入定级。
+- 证据不足，包括未验证服务端效果 → 待核。不是 Fact，不是 `none`，不得写入 finding。
+
 **定级规则（强制）**：
 
-1. 先看 **实际可达的影响**，再看 **攻击者前提**（未认证 > 普通用户 > 管理员）。  
+1. 未排除时，先看 **实际可达的影响**，再看 **攻击者前提**（未认证 > 普通用户 > 管理员）。  
 2. 同一技术缺陷，因前提与影响不同，可跨等级。  
 3. 白盒「代码存在危险写法」≠ 漏洞；必须 source→sink 可达。  
 4. 黑盒「扫描器告警」≠ 漏洞；必须可复现且影响成立。  
-5. 拿不准时 **就低不就高**；不得为凑数抬级。
+5. 证据不足时不得降成 `none` 或 Fact，也不得写成 finding。记待核。不得为凑数抬级。
 
 ## 漏洞类型索引
 
@@ -125,7 +131,8 @@ ChromeOS 系统镜像、iOS WebKit 壳不当本专项。
 ## 定级工作流（每次 finding 必走）
 
 ```
-1. 确认现象是否符合某一类「漏洞定义」→ 否则 none
+0. 先排除（见上文「先排除，再定级」）。纯信息 → Fact。证据不足 → 待核。响应无害但请求已改受保护设置 → 不排除。不得先按类型条款或 §7 矩阵取分
+1. 未排除时，确认现象是否符合某一类「漏洞定义」
 2. 写清：攻击者是谁、需要什么前提、能造成什么影响
 3. 打开该类 references/<type>.md，从上到下匹配 Critical → High → Medium → None
 4. 系统类目标（OpenHarmony 等）→ 先过资产范围（`vuln-definitions-oh` / `asset-scope.md`），再对齐 `references/openharmony.md` 的系统条款与无效条款，再回到类型细则
@@ -133,11 +140,11 @@ ChromeOS 系统镜像、iOS WebKit 壳不当本专项。
 4c. 数据库类目标（DBMS / 数据库云平台）→ 先过资产范围（`vuln-definitions-db` / `asset-scope.md`），再对齐 `references/database.md` 的数据库条款与排除条款，再回到类型细则
 4d. 客户端 / AI / 逻辑 / 组件 / 云资源 / 密码学类目标 → 打开 `references/<type>.md`（`client-side` / `logic-flaw` / `ai-agent` / `component` / `cloud-native` / `crypto`）之一；**不得**把这几类笼统塞进 `authz`
 4e. Web 应用 / 控制台 / API 目标 → 先过 `references/web-asset-scope.md`（`web_asset` / `web_scope`）与 `references/web-gates.md`（T/S/E/C/R），再按 `references/web-vuln-types.md` 的形态簇定主类型；有 `vendor-<program>.md` 时先按其资产范围与环境口径复判
-5. 命中最高且证据充分的一级；证据不足则降级或标 none
-5b. 数据面 finding：先按 `references/severity-levels.md` §7 的规模 × 敏感度矩阵定档，再与类型条款 **取较高者**；预发 / 灰度 / DEV 环境按 §8.1 的 ADJ-E1–E3 判定
+5. 命中最高且证据充分的一级。证据不足 → 待核，不降成 `none`，不写成 finding
+5b. 仅对步骤 0 未排除的数据面 finding：先按 `references/severity-levels.md` §7 的规模 × 敏感度矩阵定档，再与类型条款 **取较高者**；预发 / 灰度 / DEV 环境按 §8.1 的 ADJ-E1–E3 判定。§4 排除项不进入本步
 5c. 链路与复报：链路类按 ADJ-C1 取终态可达的最高档；修复绕过按 ADJ-B1 重新定档；打包按 ADJ-C2 拆条
 6. 若最终为 critical/high 且 confidence≥medium → 可交由对应 wb-*/bb-* 输出 finding
-7. 若为 medium/none → **默认**不写入 findings（可在进度文件记一句否决原因）
+7. 若为 medium/none → **默认**不写入 findings（可在进度文件记一句否决原因）。待核同样不写入 finding，也不得改记成 Fact
    例外：系统类已走 openharmony.md / vuln-definitions-oh，浏览器类已走 chromium.md / vuln-definitions-chrome，或数据库类已走 database.md / vuln-definitions-db → 官方四档可写正式 finding（低危为 `low`，不是 `none`）
 ```
 
