@@ -81,7 +81,7 @@
 | CSRF | 造成资金/权限/接管级状态变更 → `authz.md` 的「危险状态变更」子类；仅 CSRF token 缺失且操作不敏感 → `authz.md#M4` |
 | 逻辑 / 风控 / 计费绕过 | **归 `logic-flaw.md`** |
 | 第三方组件 CVE / 框架默认配置 | **归 `component.md`**（可达性 + 前提 + 厂商是否已修三段判定；不可达才是 none） |
-| DoS / 限流 / 资源耗尽 | 默认 none；**预认证可达且可利用的内存破坏原语不适用本条** → 见 `database.md#H9` 与 `rce.md` |
+| DoS / 限流 / 资源耗尽 | 缺限速、自伤、未证实中断 → none。认证、支付或他人会话已被证实不可用 → 不因名称是 DoS 而排除，按 `terminal-harm.md` 的终态定档。**预认证可达且可利用的内存破坏原语不适用本条** → 见 `database.md#H9` 与 `rce.md` |
 | 缺安全头（CSP / HSTS / cookie flag）、版本披露。请求已确认只读，且没有已证实的安全影响 | none（信息性）。记 Fact，不得写入 finding |
 | EOL 在线，利用路径未测 | 待核。不是 Fact，不得写入 finding |
 | 过时 TLS 握手，已确认没有读到或改写流量 | none（信息性）。记 Fact。未确认 → 待核 |
