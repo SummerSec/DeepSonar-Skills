@@ -11,6 +11,7 @@
 4. **web-whitebox-*** — Web 白盒审计（按漏洞类型）  
 5. **web-blackbox-*** — Web 黑盒挖掘（按漏洞类型，工具在 agent-env）  
 6. **mobile-audit** — 移动客户端 App（APK/IPA）审计**方法论**（不定级；定级依赖 vuln-definitions + vuln-definitions-mobile）  
+7. **formal-verify** — 基于 Vulnology（Lean 4）的离线形式化漏洞证据核验**执行层**（不定级；覆盖 12 组 / 32 个直验 CWE，定级依赖 vuln-definitions 及对应领域定义插件）  
 
 定级含 **严重 / 高危 / 中危 / 无危害**；**wb-*/bb-* 正式报告默认仅 Critical/High**（`report_policy: program_table` 时含 medium 及该程序表的 low）；**vuln-definitions-oh / vuln-definitions-chrome / vuln-definitions-db / vuln-definitions-mobile 官方四档均可报**。定量分支持 **CVSS v3.1（默认）与 v4.0（按需）**。
 
@@ -30,7 +31,7 @@
 
 > **审计 / 挖掘插件命名**：`web-whitebox-*`（源码审计）与 `web-blackbox-*`（动态挖掘）中的 `web-` 前缀表示 **Web 安全领域**；机理类型以 `vuln-definitions` 为准（八类通用机理 + 六类 Web 领域）。
 
-**方法论 plugin（非 definitions 领域）**：`mobile-audit/` 是移动 App **怎么挖/复现/取证** 的执行层，**不是** 新的 `vuln-definitions-<domain>`。移动端定级语义仍只在 `vuln-definitions-mobile`；新 App/SDK 目标仍只加厂商 reference，不开新 definitions plugin。
+**方法论 / 核验 plugin（非 definitions 领域）**：`mobile-audit/` 是移动 App **怎么挖/复现/取证** 的执行层，`formal-verify/` 是离线 **Vulnology（Lean 4）结构化证据核验** 执行层，均**不是**新的 `vuln-definitions-<domain>`。移动端定级语义仍只在 `vuln-definitions-mobile`；形式化核验同样 **NEVER 自产 severity**，定级依赖 `vuln-definitions`（及对应域插件）。
 
 > 本仓内容几乎全是 Markdown（SKILL.md / plugin.json / references），**没有构建与 lint 流程**。`package.json` 提供元数据与一个零依赖一致性校验脚本（`npm run check`，见 `scripts/check-consistency.mjs`）；变更正确性主要靠结构约定、该脚本与人工审查保证。
 
@@ -46,6 +47,9 @@ vuln-scoring/             # 独立插件：CVSS v3.1/v4.0 按需评分 + 优先�
 mobile-audit/             # 方法论插件：移动 App（APK/IPA）怎么挖/复现/取证（不定级）
   .claude-plugin/plugin.json
   skills/mobile-app-audit/SKILL.md + references/
+formal-verify/            # 核验步骤插件：Vulnology（Lean 4）离线形式化证据核验（不定级）
+  .claude-plugin/plugin.json
+  skills/vulnology-verify/SKILL.md + references/
 web-whitebox/<type>/      # Web 白盒 plugin
   .claude-plugin/plugin.json
   skills/wb-<type>/SKILL.md
@@ -124,6 +128,7 @@ docker build -f agent-env/Dockerfile.blackbox -t deepsonar-blackbox-agent:0.1 .
 /plugin install vuln-definitions-db@DeepSonar-Skills   # 数据库（ClickHouse 等）审计时
 /plugin install vuln-definitions-mobile@DeepSonar-Skills   # 移动端（Android / iOS App）定级时
 /plugin install mobile-audit@DeepSonar-Skills              # 移动 App（APK/IPA）审计方法论（须同时装上两定义插件）
+/plugin install formal-verify@DeepSonar-Skills             # Vulnology（Lean 4）离线形式化证据核验（须同时装 vuln-definitions）
 /plugin install web-whitebox-injection@DeepSonar-Skills
 ```
 
