@@ -48,6 +48,12 @@
       "source": "./mobile-audit"
     },
     {
+      "name": "formal-verify",
+      "description": "基于 Vulnology（Lean 4）的离线形式化漏洞证据核验步骤：针对 12 组 / 32 个直验 CWE 构造强类型证据 JSON 与源码字节区间 SHA-256 锚定，拦截过度断言（overclaim_rejected）与缺证误报（refuted/rejected），并将内核结论归档为候选证据包。不定级；定级必须配合 vuln-definitions（及对应领域定义插件）。",
+      "version": "0.1.0",
+      "source": "./formal-verify"
+    },
+    {
       "name": "web-whitebox-injection",
       "description": "白盒注入审计（SQL/命令/NoSQL/LDAP）",
       "version": "0.2.1",

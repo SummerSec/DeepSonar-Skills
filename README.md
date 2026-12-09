@@ -42,6 +42,9 @@ DeepSonar-Skills/
 ├── mobile-audit/                # 【方法论插件】移动 App（APK/IPA）审计（不定级）
 │   ├── README.md
 │   └── skills/mobile-app-audit/ # SKILL.md + references/（recon…tooling）
+├── formal-verify/               # 【核验步骤插件】Vulnology（Lean 4）离线形式化证据核验（不定级）
+│   ├── README.md
+│   └── skills/vulnology-verify/ # SKILL.md + references/（cwe-evidence-schemas…tooling-and-archive）
 ├── shared/                      # 报告策略、finding 格式、授权
 │   ├── severity-policy.md       # 默认只报 C/H（report_policy 可放开）；OH / Chrome / DB / Mobile 四档例外（细则见对应插件）
 │   ├── finding-schema.md
@@ -53,7 +56,7 @@ DeepSonar-Skills/
 └── .claude-plugin/marketplace.json
 ```
 
-领域 / 评分 plugin 含 `.claude-plugin/plugin.json` + 根目录 `SKILL.md`；Web 白盒 / Web 黑盒 / **mobile-audit** plugin 为 `skills/<skill>/SKILL.md`。
+领域 / 评分 plugin 含 `.claude-plugin/plugin.json` + 根目录 `SKILL.md`；Web 白盒 / Web 黑盒 / **mobile-audit** / **formal-verify** plugin 为 `skills/<skill>/SKILL.md`。
 
 ---
 
@@ -86,11 +89,12 @@ DeepSonar-Skills/
 
 在定性定级之后补全 finding 的 `cvss` 块；**不替代** `vuln-definitions` 的报告门槛。
 
-### 方法论 `mobile-audit`
+### 方法论与形式化核验 `mobile-audit` / `formal-verify`
 
 | Plugin | Skill | 职责 |
 | -------- | ------- | ------ |
 | **mobile-audit** | `mobile-app-audit` | Android APK / iOS IPA：静态攻击面、代码流、混合栈/SDK、真机与 PoC、证据包；**NEVER 自产 severity**（须同时启用 vuln-definitions + vuln-definitions-mobile） |
+| **formal-verify** | `vulnology-verify` | 基于 Vulnology（Lean 4）的离线 CWE 证据形式化核验（12 组 / 32 个直验 CWE）、源码 SHA-256 锚定、过度断言拦截与脱敏归档；**NEVER 自产 severity**（须同时启用 vuln-definitions；上游工具仅限非商业用途或获授权使用） |
 
 ### 白盒 `web-whitebox-*`（Web 安全）
 
@@ -129,6 +133,7 @@ DeepSonar-Skills/
 /plugin install vuln-definitions-db@DeepSonar-Skills      # 数据库（ClickHouse 等）
 /plugin install vuln-definitions-mobile@DeepSonar-Skills  # 移动端（Android / iOS App）定级
 /plugin install mobile-audit@DeepSonar-Skills             # 移动 App（APK/IPA）审计方法论
+/plugin install formal-verify@DeepSonar-Skills            # Vulnology（Lean 4）离线形式化证据核验
 /plugin install web-whitebox-injection@DeepSonar-Skills
 /plugin install web-blackbox-injection@DeepSonar-Skills
 # 按需安装其他 type
