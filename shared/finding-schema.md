@@ -145,7 +145,7 @@ bounty_eligible: true              # 可选：HackerOne 惯例或 google-android
 
 ## 形式化验证证据块（`vulnology`，可选 / 调度器自动核验）
 
-当目标运行在启用 [DeepSonar-Vulnology](https://github.com/SummerSec/DeepSonar-Vulnology) 的 DeepSonar 调度器上时，可在支持 Fact（`body_json.vulnology`）或 Finding（`raw_json.vulnology`）中附加结构化 `vulnology` 块。**Agent 无需在沙箱内运行 Lean**，由 DeepSonar 调度器自动提交 Lean 4 内核校验并在拒单时返回精确 `failed_gates` 与 `correction_hint`。
+当目标运行在启用 [DeepSonar-Vulnology](https://github.com/SummerSec/DeepSonar-Vulnology) 的 DeepSonar 调度器上时，可在支持 Fact（`body_json.vulnology`）或 Finding（`raw_json.vulnology`）中附加结构化 `vulnology` 块。**Agent 无需在沙箱内运行 Lean**，由 DeepSonar 调度器自动提交 Lean 4 内核校验：试用阶段默认观察兼容模式，向 Hub 与 Agent 透传 `formal_verified`、`reason`、`failed_gates` 与 `correction_hint` 便于决定返工，不阻断原有流程；开启硬门后不通过即打回 `rework`。
 
 ```yaml
 vulnology:
