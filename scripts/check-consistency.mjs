@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // 仓库一致性校验（零依赖，Node >= 18）。
-// 覆盖六类结构契约：
+// 覆盖八类结构与语义契约：
 //   1. marketplace.json 条目 version ↔ 各插件 plugin.json；仓库根三处元数据版本一致
 //   2. 内部 Markdown 链接目标存在（外链跳过）
 //   3. references/*.md 无孤儿（被所属 plugin 的 SKILL.md / README.md 点名）
 //   4. 桥接摘要与域插件权威条款的条款 ID 集合一致
 //   5. shared/finding-schema.md 中 `X.md#ID` 形式的交叉引用可解析
 //   6. finding-schema 的 vuln_type 枚举 ↔ vuln-definitions 的 references/<type>.md ↔ SKILL.md 索引 ↔ classification.md 三处一致
+//   7. web_asset / web_scope 枚举 ↔ web-asset-scope 表一致
+//   8. 核心指令文件语义门禁（拦截 semantic-rules.md 残留与第 3 层高危宽边界词/否定反转）
 // 用法：npm run check   （退出码非 0 表示存在不符合项）
 
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
@@ -258,6 +260,58 @@ check("web_asset / web_scope 枚举 ↔ web-asset-scope 表一致", () => {
     const extra = [...a].filter((x) => !b.has(x)).sort();
     if (miss.length) out.push(`${field}: ${rel(schema)} 缺表内值 → ${miss.join(", ")}`);
     if (extra.length) out.push(`${field}: ${rel(scope)} 缺枚举值 → ${extra.join(", ")}`);
+  }
+  return out;
+});
+
+// ---------- 8. 核心指令文件语义门禁 ----------
+check("核心指令文件语义门禁（无高危宽边界词与否定反转）", () => {
+  const out = [];
+  const isTarget = (file) =>
+    file.endsWith("SKILL.md") ||
+    file.startsWith("shared/") ||
+    file.endsWith("/gates.md") ||
+    file.endsWith("/web-gates.md") ||
+    file.endsWith("/severity-levels.md") ||
+    file.endsWith("/adjustment-and-invalid.md") ||
+    file.endsWith("/attack-surfaces.md") ||
+    file.startsWith("mobile-audit/skills/mobile-app-audit/references/") ||
+    file === "vuln-definitions/references/secrets.md" ||
+    file === "vuln-definitions/references/classification.md" ||
+    file === "vuln-definitions-db/references/bugcrowd-rules.md" ||
+    file === "vuln-definitions-db/references/vendor-langfuse.md" ||
+    file === "vuln-scoring/references/cvss-v3.1.md";
+
+  const FORBIDDEN = [
+    { re: /极可能|高度疑似|滥用可能性/, hint: "替换为已验证有效或同仓同值硬编码条件" },
+    { re: /(?:凭据|key|secret)\s*痕迹|\*\*痕迹\*\*/, hint: "替换为含完整凭据字面量与消费调用点的字段" },
+    { re: /潜在影响/, hint: "替换为已实测或双端代码闭合的直接影响" },
+    { re: /酌情|视情况|视暴露面|视前提/, hint: "替换为显式二元条件表" },
+    { re: /符号粗览|混淆初判|SDK\s*(?:盘点|初判)/, hint: "替换为可核验清单动作" },
+    { re: /勿漏|不要忽略|不遗漏/, hint: "移除否定反转表述，改为显式检查清单" },
+    { re: /发现可疑点|可疑\s*sink/, hint: "替换为命中形态表或 sinks.md 清单的候选点/sink" },
+    { re: /安全评估|高价值问题|始终可参考/, hint: "按 semantic-rules.md（T10/T04/T09）收窄" },
+  ];
+
+  for (const file of mdRel) {
+    if (!isTarget(file)) continue;
+    const lines = text(join(ROOT, file)).split("\n");
+    let inCode = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      if (trimmed.startsWith("```")) {
+        inCode = !inCode;
+        continue;
+      }
+      if (inCode || !trimmed || trimmed.startsWith("#")) continue;
+      for (const rule of FORBIDDEN) {
+        const m = line.match(rule.re);
+        if (m) {
+          out.push(`${file}:${i + 1} 命中「${m[0]}」→ ${rule.hint}`);
+        }
+      }
+    }
   }
   return out;
 });
