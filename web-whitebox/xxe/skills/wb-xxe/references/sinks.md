@@ -2,9 +2,10 @@
 
 ## 高危 sink 模式
 
-- XML 解析: DocumentBuilder/SAXParser/lxml/XMLReader 未禁 DTD
-- SOAP/SAML/Office/XML 上传解析
-- 外部实体、参数实体、XInclude
+- XML 解析器配置: `DocumentBuilder` / `SAXParser` / `XMLInputFactory` / `lxml` / `XMLReader` 未禁用外部实体与 DTD
+- 协议与业务接口: SOAP、SAML、WebDAV（`PROPFIND` / `PROPPATCH`）、邮件 Autodiscover、站点抓取/SEO 解析器、语音/工作流 XML 处理器
+- 嵌入式与文档载体: SVG 图像、JPEG/PNG 的 XMP 元数据、Office 归档（DOCX / PPTX / XLSX / ODT）内部 XML 文件
+- 链式与盲注面: 外部实体、参数实体、XInclude、反序列化对象内部触发 XML 解析；无回显时须通过带外通道或报错证实文件读取或内网访问
 
 ## 审计提示
 

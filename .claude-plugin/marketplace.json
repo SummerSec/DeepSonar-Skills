@@ -8,7 +8,7 @@
     {
       "name": "vuln-definitions",
       "description": "漏洞定义模块：每类漏洞定义与严重/高危/中危/无危害判定标准（白盒黑盒共用）；OpenHarmony 系统类加载 references/openharmony.md；Chrome / Chromium 加载 references/chromium.md；数据库（ClickHouse 等 DBMS / 数据库云平台）加载 references/database.md；移动端（Android / iOS App）加载 references/mobile.md（**摘要索引**，权威条款见 vuln-definitions-mobile；项目规则见其 google-android-devices-rules.md）。",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "source": "./vuln-definitions"
     },
     {
@@ -50,7 +50,7 @@
     {
       "name": "web-whitebox-injection",
       "description": "白盒注入审计（SQL/命令/NoSQL/LDAP）",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/injection"
     },
     {
@@ -62,7 +62,7 @@
     {
       "name": "web-whitebox-rce",
       "description": "白盒远程代码执行审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/rce"
     },
     {
@@ -74,7 +74,7 @@
     {
       "name": "web-whitebox-ssrf",
       "description": "白盒 SSRF 审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/ssrf"
     },
     {
@@ -86,7 +86,7 @@
     {
       "name": "web-whitebox-authz",
       "description": "白盒鉴权与认证绕过审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/authz"
     },
     {
@@ -98,7 +98,7 @@
     {
       "name": "web-whitebox-deserialization",
       "description": "白盒不安全反序列化审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/deserialization"
     },
     {
@@ -110,7 +110,7 @@
     {
       "name": "web-whitebox-file-access",
       "description": "白盒任意文件读写与危险上传审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/file-access"
     },
     {
@@ -122,7 +122,7 @@
     {
       "name": "web-whitebox-xxe",
       "description": "白盒 XXE 审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/xxe"
     },
     {
@@ -134,7 +134,7 @@
     {
       "name": "web-whitebox-secrets",
       "description": "白盒高危密钥与凭据暴露审计",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "source": "./web-whitebox/secrets"
     },
     {

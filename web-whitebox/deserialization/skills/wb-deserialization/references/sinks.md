@@ -2,11 +2,11 @@
 
 ## 高危 sink 模式
 
-- Java: ObjectInputStream/readObject/XStream/Jackson enableDefaultTyping/YAML
-- PHP: unserialize 用户输入
-- Python: pickle/yaml.load/marshal
-- .NET: BinaryFormatter/LosFormatter/JSON.NET TypeNameHandling
-- 缓存/Session/消息队列中的序列化对象
+- Java: `ObjectInputStream` / `readObject` / `XStream` / Jackson `enableDefaultTyping` / SnakeYAML 默认构造器
+- PHP: `unserialize` 接收用户输入，以及可控路径进入文件函数触发 `phar://` 反序列化
+- Python / Ruby: `pickle` / `yaml.load` / `marshal`、Ruby `Marshal.load` / `YAML.load`
+- .NET: `BinaryFormatter` / `LosFormatter` / JSON.NET `TypeNameHandling`
+- 高发载体: HTTP Cookie、隐藏表单、项目导入导出归档、Redis/Memcached 缓存、Session 存储与消息队列（链式触发 XXE、文件读取或命令执行时按 `terminal-harm.md` 仅报终态一条）
 
 ## 审计提示
 

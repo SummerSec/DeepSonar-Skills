@@ -2,11 +2,13 @@
 
 ## 高危 sink 模式
 
-- eval/exec/Function/compile/ScriptEngine
-- SSTI: render_template_string/Velocity/Freemarker/Thymeleaf 用户模板
-- 表达式: SpEL/OGNL/MVEL/JEXL 用户可控
-- 反序列化入口见 deserialization plugin（本 plugin 聚焦直接代码执行）
-- 危险动态: yaml.load/pickle/unserialize 若直接执行见对应类型
+- 直接动态执行: `eval` / `exec` / `Function` / `compile` / `ScriptEngine`
+- SSTI 与多语言模板: `render_template_string`（Jinja2）、Velocity、Freemarker、Thymeleaf、Handlebars、Mustache、HubL/EL 接收用户模板
+- 表达式与规则引擎: SpEL、OGNL、MVEL、JEXL、工作流引擎表达式、受限代码编辑器沙箱逃逸
+- 富媒体与文档服务端渲染: LaTeX 编译渲染、ImageMagick 委托解析、ExifTool 元数据清理/解析工具链、图片二次编码与插件扩展
+- 项目导入与供应链边界: Git/项目批量导入（归档解压校验或命令参数拼接）、内部私有包名在公共包仓库（npm/PyPI）被拉取执行（根因在包配置归 `component.md`，按终态定档）
+- 间接执行链: 低权限后台开关/工作流配置、未认证计算/Notebook 面板（如 Zeppelin/K8s API）、异常调试端点、上传路径穿越或临时文件竞态写可执行文件（按 `terminal-harm.md` 仅报终态一条）
+- 反序列化入口见 deserialization plugin（`yaml.load` / `pickle` / `unserialize` 直接执行归对应类型）
 
 ## 审计提示
 

@@ -2,9 +2,9 @@
 
 ## 高危 sink 模式
 
-- 用户可控 URL: requests/httpx/axios/HttpClient/curl/file_get_contents
-- webhook/预览/导入/抓取/PDF 渲染/图片代理
-- 重定向跟随、DNS rebinding 未防护
+- 用户可控 URL: `requests` / `httpx` / `axios` / `HttpClient` / `curl` / `file_get_contents`
+- 隐蔽出站解析链: webhook、链接预览、导入抓取、HTML-to-PDF 与无头浏览器渲染、媒体转码（如 FFmpeg HLS 播放列表）、图片代理、第三方告警/客服集成回调
+- 防护绕过面: 3xx 重定向跟随绕过域名白名单、校验与连接分两次 DNS 解析（DNS Rebinding）、未限制非标准端口与非 HTTP 协议（`file://`、内网协议）
 
 ## 审计提示
 
