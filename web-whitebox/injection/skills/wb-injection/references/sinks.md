@@ -2,10 +2,11 @@
 
 ## 高危 sink 模式
 
-- SQL 字符串拼接: execute/query/raw/whereRaw/createQuery
-- 命令执行: system/exec/popen/Runtime.exec/child_process/os.system
-- NoSQL 操作符注入: $where / $gt 等用户可控操作符对象
-- LDAP filter 拼接
+- SQL 字符串拼接: `execute` / `query` / `raw` / `whereRaw` / `createQuery`，覆盖 `SELECT` / `INSERT` / `UPDATE` / `ORDER BY` 子句与多方言（MySQL / PostgreSQL / Oracle / BigQuery）
+- 非常规 SQL 输入面: HTTP 请求头（`User-Agent`、`Host`、`Referer`、`X-Forwarded-For`）、忘记密码与登录回调参数、上传文件名与元数据、重定向鉴权未中止后的分支查询
+- 命令执行: `system` / `exec` / `popen` / `Runtime.exec` / `child_process` / `os.system`
+- NoSQL 操作符注入: `$where` / `$gt` / `$ne` 等用户可控操作符对象
+- LDAP / XPath filter 拼接
 
 ## 审计提示
 
