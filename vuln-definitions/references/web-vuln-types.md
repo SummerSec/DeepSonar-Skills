@@ -21,10 +21,10 @@
 
 | # | 形态簇 | 典型机理 | 主类型 | 条款锚点倾向 |
 |---|--------|----------|--------|--------------|
-| W1 | 认证与身份 | 认证绕过、任意注册 / 登录、令牌可铸造、会话不随凭据变更失效、弱口令与默认凭证、已绕过的 MFA | `authz.md` | C1–C2 / C5–C8 / H5–H6 / N7 / N8 |
-| W2 | 授权与对象级 | IDOR、垂直越权、租户 / 组织边界、对象级授权缺失 | `authz.md` | C1–C4 / H1–H4 / M1–M2 |
+| W1 | 认证与身份 | 认证绕过、任意注册 / 登录、令牌可铸造、会话不随凭据变更失效、弱口令与默认凭证、已绕过的 MFA、SAML 签名包装与重放、SSO 未验证邮箱绑定 | `authz.md` | C1–C2 / C5–C8 / H5–H6 / H10–H11 / N7 / N8 |
+| W2 | 授权与对象级 | IDOR、垂直越权、租户 / 组织边界、对象级授权缺失、GraphQL 节点 ID 与嵌套字段越权、项目模板与批量导入跨租户拷贝 | `authz.md` | C1–C4 / H1–H4 / M1–M2 |
 | W3 | 配置面暴露 | Actuator / 内部管理接口 / 调试端点无认证或仅前端隐藏。已读到非公开数据或已改受保护设置才成立 | `authz.md`；组件默认配置归 `component.md` | C6 / N8 |
-| W4 | 客户端注入与跨域 | 反射 / 存储 / DOM XSS、UXSS、`postMessage`、CORS 带凭据、开放重定向、点击劫持 | `client-side.md` | C1–C3 / H1–H5 / M1–M4 |
+| W4 | 客户端注入与跨域 | 反射 / 存储 / DOM XSS、UXSS、`postMessage`、CORS 带凭据、开放重定向、点击劫持、Web 缓存投毒导致的跨用户脚本执行 | `client-side.md` | C1–C3 / H1–H5 / M1–M4 |
 | W5 | 服务端解析与执行 | SQL / NoSQL / 命令 / 表达式注入、SSTI、不安全反序列化、XXE | `injection.md` / `rce.md` / `deserialization.md` / `xxe.md` | 各文件 C 族 |
 | W6 | 文件与上传 | 路径遍历、任意文件读写、危险上传、压缩包穿越 | `file-access.md` | 该文件 C / H 族 |
 | W7 | 出站请求 | SSRF、webhook 与 URL 预览、metadata、DNS rebinding | `ssrf.md`；云资源自身暴露归 `cloud-native.md` | C1–C4 / H1–H4 |
@@ -33,7 +33,7 @@
 | W10 | 组件与供应链 | 组件 CVE、框架默认配置、私有源与制品链路、公共仓库上的内部包名已被安装并执行 | `component.md` | C1–C3 / H1–H3 / M1–M3 |
 | W11 | 云与运行时 | 对象存储 / STS 策略、编排面未授权、容器与沙箱隔离、镜像仓库可写 | `cloud-native.md` | C1–C3 / H1–H4 / M1–M3 |
 | W12 | 密码学完整性 | 签名 / 验签缺失或可关、密文可伪造与投毒、传输层校验绕过 | `crypto.md` | C1–C3 / H1–H3 / M1–M3 |
-| W13 | 数据暴露与密钥 | 凭据 / 密钥 / 令牌暴露、接口过度返回、日志与备份暴露 | `secrets.md`；接口缺授权另开 `authz.md` | C 族 / H6 类 |
+| W13 | 数据暴露与密钥 | 凭据 / 密钥 / 令牌暴露、接口过度返回、日志与备份暴露、Web 缓存欺骗泄露会话或 CSRF 令牌、HTTP 请求走私（HTTP/2 降级、Hop-by-Hop 头或 TE/CL 解析差异）窃取他人凭据 | `secrets.md`；接口缺授权另开 `authz.md`；走私偷会话归 `authz.md#C2` | C 族 / H6 类 |
 | W14 | 内部规则外泄 | system prompt、技能配置、工具 schema、内部业务规则 | `ai-agent.md` | H1 / M1 |
 | W15 | 工具链自噬 | **被检工件**（仓库 / PR / 模型 / 配置 / 测试样本 / 插件包）的内容被分析器拼入 `eval`、表达式引擎或反序列化；扫描器 / 构建器 / IDE 插件 / 本地 CLI 均可 | `rce.md` / `deserialization.md` | C2–C3 / H1–H3（执行位置只影响前提，不改主类型） |
 
