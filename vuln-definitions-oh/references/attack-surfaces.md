@@ -71,7 +71,7 @@
 
 ## 4. OH 相对 Android/iOS 的增量面
 
-下列 6 类在通用 Phone OS 类型中已有对应且在 OH 产品形态中高发，命中后按对应类型 ID 走 Gate S/V/A–D 判定：
+下列 8 类在通用 Phone OS 类型中已有对应且在 OH 产品形态中高发，命中后按对应类型 ID 走 Gate S/V/A–D 判定：
 
 | 增量点 | 归入类型 | 说明 |
 |--------|----------|------|
@@ -81,6 +81,8 @@
 | Ark / ACE 运行时 | W4–W7 | 远程内容打任意应用进程才是 H2；「受限/特定场景」走 L1/M1；NAPI 桥 ≠ WebView JS 桥 |
 | HDF / 默认设备节点 | K3、K5 | 普通 App 默认可达才算；调试节点 ADJ6/7 |
 | OTA / 包管理 / Ability | U6、U2、U7、E4–E7 | 升级安装器、动态共享包、WantAgent、任务栈、卡片/元服务 |
+| 兼容版本 / 标志位降级绕过 | P1、P5 | `targetAPIVersion` / `compatible` 兼容分支跳过权限校验或脱敏（如剪贴板、WiFi 分档绕过） |
+| 默认网络栈与证书库校验退化 | N1、U4 | 默认接受自签证书、丢弃主机名校验返回值、省略可选参数（如 `date`）即跳过证书有效期校验 |
 
 其余类型（媒体远程、Web 引擎、权限、沙箱、内核等）与 Android/iOS **同型**，按 `phone-os-vuln-types.md` 挖。  
 **不按** 单一月报或三方库清单裁剪类型；`kernel_linux_*` / `third_party_*` / 上游引擎默认走 INV4。
