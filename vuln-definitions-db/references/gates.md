@@ -62,6 +62,7 @@
 - [ ] **R6** 报告含官方报告模板要点：Lab setup / Additional setup / Exploitation / Outcome / Extra Details（crashlog、PoC、方法论、缓解建议）？
 - [ ] **R7** 已写清 `subject_revision`（版本 / SHA 钉扎）与 `live_checked`？
 - [ ] **R8** 复现已过反假阳性核验：① 附同接口或同角色阴性/防护对照（排除高权测试账号与恒真断言）；② 写操作已完成 A/B 读回或取得服务端日志，不以受理返回码冒充生效；③ 每条危害断言指回具体观测行
+- [ ] **R9** 去重与上游预检：① 已填 `dedup_key`（入口 + 主洞位置 + 基线）且无同根因重复建单；② OSS 目标已检索上游公开 Issue、PR 与最新主线修复提交
 
 ## 决策
 

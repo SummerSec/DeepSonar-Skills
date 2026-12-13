@@ -49,7 +49,7 @@ CVSS 交 `vuln-scoring`，不替代定性。
 
 ### 5. 报告纪律
 
-- 遵守 `../../../../shared/finding-schema.md` 与 `severity-policy.md`  
+- 遵守 `../../../../shared/finding-schema.md`、`severity-policy.md` 与 `delivery-hygiene.md`  
 - 厂商项目资格（如 Google 设备项目）只写 `bounty_eligible` 相关事实，**不改档**  
 - 密钥/会话/PII 打码；外发前按授权复核
 

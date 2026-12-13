@@ -44,8 +44,9 @@ OpenHarmony / Phone OS 走 `vuln-definitions-oh`、Chrome / Chromium 走 `vuln-d
 3. 是否命中该类 **可报告档** 条款（写明条款号，如 `injection.md#C1`）？`ch_only` 时为严重/高危条款；`program_table` 时含中危/低危条款  
 4. 白盒 source→sink 或黑盒复现是否成立？  
 5. 是否误把不达该档的 finding 抬级？  
+6. 是否已核对三元组去重键（`dedup_key`）并排除重复建单？开源目标提交前是否已检索上游公开 Issue、PR 与最新主线修复？  
 
-任一否 → 不报告。
+任一否 → 不报告。对外提交报告的脱敏与证据卫生见 `shared/delivery-hygiene.md`。
 
 ## 置信度
 
