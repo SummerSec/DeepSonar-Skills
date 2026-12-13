@@ -49,7 +49,7 @@ description: "漏洞评分模块。支持 CVSS v3.1 与 CVSS v4.0（按需加载
 
 选定版本后 **只读对应文件**，不要两套指标全文同时塞进上下文（除非双版本对照）。
 
-| 版本 | 必读（指标） | 按需（示例） | 共用（始终可参考） |
+| 版本 | 必读（指标） | 按需（示例） | 共用（必读） |
 |------|--------------|--------------|-------------------|
 | **3.1** | [cvss-v3.1.md](references/cvss-v3.1.md) | [vector-examples-v3.1.md](references/vector-examples-v3.1.md) | [score-mapping.md](references/score-mapping.md)、[prioritization.md](references/prioritization.md) |
 | **4.0** | [cvss-v4.md](references/cvss-v4.md) | [vector-examples-v4.md](references/vector-examples-v4.md) | 同上 |
