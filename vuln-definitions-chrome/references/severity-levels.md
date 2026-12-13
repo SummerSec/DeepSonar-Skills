@@ -2,7 +2,7 @@
 
 本文件是 Chromium 官方四档的 **可引用条款**。  
 口径：[Severity Guidelines](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/severity-guidelines.md)（对照日 2026-08-23）。  
-定级时从上到下匹配：命中最高且证据充分的一级；证据不足则降级。  
+定级时从上到下匹配：命中最高且具备定位行号、可复跑输入与符号化观测证据的一级；缺任一项则降级。  
 每档给出 CVSS **区间（近似）**（精确分用 `vuln-scoring`，默认 v3.1、可按需 v4.0；不替代本文件定性）。
 
 > 本仓报告模型：官方「Critical S0→critical、High S1→high、Medium S2→medium、Low S3→low」。  
@@ -159,7 +159,7 @@
 |------------------|--------------|-----------------|----------------------------------|
 | 未沙箱高权进程 ACE / 任意本地文件 / 用户完整权限 | **严重** | **高危** | 高危（关浏览器封顶）或中/低 |
 | 沙箱内 ACE（renderer / V8 / 已沙箱 GPU） | **高危** | —（已在沙箱内） | 中危或低危 |
-| 完全 SOP / UXSS / Site Isolation / 地址栏源完全可控 | **高危** | 高危 | 视前提降档 |
+| 完全 SOP / UXSS / Site Isolation / 地址栏源完全可控 | **高危** | 高危 | 按 ADJ2/ADJ3/ADJ5 降一档或落 M2/L3 |
 | 有限读写、完整历史、HSTS、插页、Metal 编译器 | 中危 | 中危 | 中危 |
 | 单字节/renderer OOB 读、部分 CSP、弱沙箱、有限历史、一般 UI 骗 | 低危 | 低危（未初始化经 IPC → L7；≥16B 受控 → H5） | 低危 |
 | 纯崩溃 / DoS / MiraclePtr PROTECTED / 不合理交互 | 非安全 | 非安全 | 非安全 |

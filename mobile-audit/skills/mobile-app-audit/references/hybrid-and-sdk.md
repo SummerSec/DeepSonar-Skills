@@ -2,7 +2,7 @@
 
 ## 目标
 
-梳理 **混合栈（WebView / RN / Flutter 等）** 与 **内嵌第三方 SDK** 的攻击面，判断对 **宿主 App** 的可达影响，并入 `components.json` / `candidates.md`。
+列出 **混合栈（WebView / RN / Flutter）** 与 **内嵌第三方 SDK** 的可达入口，判定对 **宿主 App** 的可达影响，并入 `components.json` / `candidates.md`。
 
 ## 章节
 
@@ -29,7 +29,7 @@
 
 ### 5. SDK 凭据
 
-- SDK 配置中的 app key / secret 痕迹；是否导致账户或云资源接管（验证须授权）  
+- SDK 配置中含完整字面量且带消费调用点的 app key / secret；在授权下验证是否可访问隐私数据或付费/管理接口，排除仅见键名与公开客户端标识  
 - 仅「密钥出现在包内」按 definitions 条款判断，不自动抬档
 
 ### 6. 可达性

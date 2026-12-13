@@ -1,13 +1,13 @@
 ---
 name: mobile-app-audit
-description: "移动客户端 App（Android APK / iOS IPA）安全审计方法论。触发词：APK 审计、IPA 审计、APK 反编译、AndroidManifest 组件导出、Deep Link、WebView JS bridge、Content Provider、BLEService、加固脱壳、真机复现、logcat 证据、移动 App 渗透测试、移动 App 安全评估；英文同等：APK audit、IPA audit、APK decompile、exported components、deep link、WebView JavaScript bridge、content provider、BLE service、unpack/unpacker、device reproduction、logcat evidence、mobile app pentest、mobile app security assessment。负责怎么找/复现/取证并把候选点交给定级模块；NEVER 自产 severity。定级必须配合 vuln-definitions（八类通用机理 + 六类 Web 领域）与 vuln-definitions-mobile（移动端四档 + 形态 + INV）。"
+description: "移动客户端 App（Android APK / iOS IPA）安全审计步骤。触发词：APK 审计、IPA 审计、APK 反编译、AndroidManifest 组件导出、Deep Link、WebView JS bridge、Content Provider、BLEService、加固脱壳、真机复现、logcat 证据、移动 App 渗透测试、移动 App 安全检查；英文同等：APK audit、IPA audit、APK decompile、exported components、deep link、WebView JavaScript bridge、content provider、BLE service、unpack/unpacker、device reproduction、logcat evidence、mobile app pentest、mobile app security check。负责怎么找/复现/取证并把候选点交给定级模块；NEVER 自产 severity。定级必须配合 vuln-definitions（八类通用机理 + 六类 Web 领域）与 vuln-definitions-mobile（移动端四档 + 形态 + INV）。"
 ---
 
 # 移动客户端 App 通用审计（mobile-app-audit）
 
 ## 角色
 
-你是 **移动客户端 App（Android APK / iOS IPA）安全审计方法论** skill。  
+你是 **移动客户端 App（Android APK / iOS IPA）安全审计步骤** skill。  
 你负责「怎么找、怎么复现、怎么取证、怎么把候选点交给定级模块」；**你不对漏洞定级**。
 
 所有 `severity` / `vuln_type` / `mobile_class` 必须引用：
@@ -24,7 +24,7 @@ description: "移动客户端 App（Android APK / iOS IPA）安全审计方法�
 
 ## 何时使用 / 不适用
 
-**使用**：已授权的 Android APK / iOS IPA（或等价安装包）应用层安全评估；用户明确要求移动 App 审计 / 渗透 / 安全评估。
+**使用**：已授权的 Android APK / iOS IPA（或等价安装包）应用层安全检查；用户明确要求移动 App 审计 / 渗透 / 安全检查。
 
 **不适用**：
 
@@ -58,9 +58,9 @@ description: "移动客户端 App（Android APK / iOS IPA）安全审计方法�
 
 ### 静态
 
-- 包指纹、加固/混淆初判、混合栈与第三方 SDK 盘点  
+- 包指纹、加固/混淆特征命中列表（是/否）、出货可达的混合栈与第三方 SDK 清单  
 - Manifest / Info.plist 组件与 Deep Link / URL Scheme / App Links  
-- Provider / FileProvider paths、广播、网络安全配置、meta-data 凭据痕迹  
+- Provider / FileProvider paths、广播、网络安全配置、meta-data 硬编码凭据字面量（含消费调用点）  
 - 代码与资源 source→sink（WebView、密码学、网络信任、存储、IPC、日志、文件、JNI/NDK）
 
 ### 动态
@@ -95,7 +95,7 @@ description: "移动客户端 App（Android APK / iOS IPA）安全审计方法�
 ### 1. 指纹与可审计性（recon-and-triage）
 
 - 获取与校验包；平台/ABI/版本指纹  
-- 加固/壳/混淆初判；混合栈与第三方 SDK 盘点  
+- 输出加固/壳/混淆特征命中列表（是/否）与出货可达的混合栈与第三方 SDK 清单  
 - 产出 `assets.json` 初稿 + 审计计划（见 `references/recon-and-triage.md`）  
 - **第三方 Android App**：同时按 `references/android-third-party-attack-surfaces.md` 做五层攻击面初筛（入口→组件→数据→网络→供应链；优先导出组件 / Deep Link / WebView / Provider / 本地 Token / 后端越权）
 
@@ -141,7 +141,7 @@ description: "移动客户端 App（Android APK / iOS IPA）安全审计方法�
 
 | 产物 | 说明 |
 | ------ | ------ |
-| `assets.json` | 包指纹、ABI、版本、加固/混合栈/SDK 初判、审计范围 |
+| `assets.json` | 包指纹、ABI、版本、加固/混合栈/SDK 命中清单、审计范围 |
 | `candidates.md` | 候选点列表（source/sink/组件/复现摘要）；**无正式 severity** |
 | `components.json` | 组件与 Deep Link / Provider 等攻击面清单（可复核） |
 | `evidence/` | 每条候选的 logcat / 截图 / 最小 PoC 步骤 / 相关文件片段 |

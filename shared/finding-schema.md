@@ -37,9 +37,10 @@ environment: prod                # prod | preprod | dev（调整条款 ADJ-E1–
 chain_terminal_severity: null    # critical | high | medium | null；ADJ-C1 链路终态用
 
 # 台账字段（关联与复报，见 severity-levels.md §8）
+dedup_key: "<入口>|<主洞文件:函数:行>|<基线仓@sha>"  # 推荐必填：三元组去重键；三者全同即同一漏洞
 related_findings: []             # 同根因 / 打包内的兄弟 finding id
 related: null                    # 同源或互补服务端的 id（如 hardcoded key 与其服务端硬编码实现）
-duplicate_of: null               # 完全重复（ADJ-B2）
+duplicate_of: null               # 完全重复（ADJ-B2）；定级修正或补证据优先原地更新，新建条目须填本字段
 regression_of: null              # 修复绕过，指向原 finding（ADJ-B1）
 activity: null                   # 活动标签（集中活动期项目）
 report_policy: ch_only           # ch_only（默认）| program_table（见 shared/severity-policy.md）
@@ -131,7 +132,8 @@ bounty_eligible: true              # 可选：HackerOne 惯例或 google-android
 - 移动端类（Android / iOS App 应用层）另填 `mobile_class`、`platform`、`component`、`attacker`、`prereq`；可选 `bounty_eligible`。形态表、攻击面与项目规则见 `vuln-definitions-mobile` 的 `mobile-vuln-types.md` / `attack-surfaces.md` / `google-android-devices-rules.md`
 - **报告门槛**：`wb-*` / `bb-*` 只写 `critical|high`；`vuln-definitions-oh`、`vuln-definitions-chrome`、`vuln-definitions-db` 与 `vuln-definitions-mobile` 写官方四档 `critical|high|medium|low`。四种路径 `confidence` 均禁止 `low`（官方 `severity: low` 是低危档，不是置信度）
 - **口径开关**：默认 `report_policy: ch_only`（仅 critical/high 进正式 finding）；目标程序自带官方档位表时可置 `program_table`，此时 `vuln-definitions` 路径的 `medium`/`low` 可写入正式 finding（`none` 仍不写）。开关只决定「是否写入」，不改 `severity`；见 `shared/severity-policy.md`
-- **定级可追溯**：数据面 finding 另填 `data_scale` / `data_sensitivity` / `environment`；链路类填 `chain_terminal_severity`；复报与绕过填 `related_findings` / `duplicate_of` / `regression_of`；活动期项目填 `activity`
+- **定级可追溯**：数据面 finding 另填 `data_scale` / `data_sensitivity` / `environment`；链路类填 `chain_terminal_severity`；复报与绕过填 `dedup_key` / `related_findings` / `duplicate_of` / `regression_of`；活动期项目填 `activity`
+- **去重与修订纪律**：入口 + 主洞（文件、函数、行号）+ 基线（仓@commit）三者全同为同一漏洞，只允许 1 条主 `finding` 计数；修订定级或补充证据必须原地更新或填写 `duplicate_of`，不得新建重复有效条目。对外交付脱敏与证据卫生见 `shared/delivery-hygiene.md`
 
 ## CVSS 字段纪律
 

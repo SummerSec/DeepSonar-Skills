@@ -40,7 +40,7 @@
 
 ## 4. 投递要求
 
-1. 按 Bugcrowd 指南写报告：漏洞描述、发现位置、复现步骤、**潜在影响**
+1. 按 Bugcrowd 指南写报告：漏洞条目、发现位置、复现步骤、**已证实直接影响**
 2. OSS 报告建议结构（官方示例）：
    - **Lab setup**：server / client 版本、OS、平台
    - **Additional setup**：配置差异（如 encryption_codecs、GRANT 语句）

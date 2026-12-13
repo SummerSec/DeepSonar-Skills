@@ -1,6 +1,6 @@
 # 挖掘门禁 Gate T、S、E、C、R 与报告要求
 
-发现可疑点后 **按顺序回答**；任一「否」→ 不进入深度 PoC，最多记对内缺陷。
+命中形态表或攻击面的候选点后 **按顺序回答**；任一「否」→ 不进入深度 PoC，最多记对内缺陷。
 形态见 `db-vuln-types.md`；范围见 `asset-scope.md`；排除见 `adjustment-and-invalid.md`；Bugcrowd 纪律见 `bugcrowd-rules.md`。
 
 > **Gate 字母仅在本域内有效**（DB 用 `T`、`S`、`E`、`C`、`R`，与 mobile 同字母集）。不要套用其它域的字母含义（OH 的 `A`–`D` / `V`，Chrome 的 `P` 等）。
@@ -50,6 +50,7 @@
 - [ ] **C1** 危害大于攻击者已有能力（有 SELECT 权限的用户读到本就有权读的数据不算）
 - [ ] **C2** 影响能写清到「谁、越过了哪条边界（认证 / 授权 / 租户 / 进程）、拿到什么」
 - [ ] **C3** 有可观测证据（回显 / OOB / 状态变化），不是「可能」
+- [ ] **C4** 静态候选已过双端与算术核验：① 不凭字符串、日志或孤立检查缺失起单；② 上游入口与下游鉴权/边界检查均未拦截；③ 算术溢出/窄化已证输入可达触发下限且截断方向偏向危险端；④ 代码行号在目标发布分支真实存在且非空壳桩
 
 ## Gate R · 能否复现并合格投递？
 
@@ -60,6 +61,8 @@
 - [ ] **R5** 发现 PII 泄露或 shell → 已停止深入、立即上报（停止条款）？
 - [ ] **R6** 报告含官方报告模板要点：Lab setup / Additional setup / Exploitation / Outcome / Extra Details（crashlog、PoC、方法论、缓解建议）？
 - [ ] **R7** 已写清 `subject_revision`（版本 / SHA 钉扎）与 `live_checked`？
+- [ ] **R8** 复现已过反假阳性核验：① 附同接口或同角色阴性/防护对照（排除高权测试账号与恒真断言）；② 写操作已完成 A/B 读回或取得服务端日志，不以受理返回码冒充生效；③ 每条危害断言指回具体观测行
+- [ ] **R9** 去重与上游预检：① 已填 `dedup_key`（入口 + 主洞位置 + 基线）且无同根因重复建单；② OSS 目标已检索上游公开 Issue、PR 与最新主线修复提交
 
 ## 决策
 
@@ -77,7 +80,7 @@ Gate C/R 不过   → 无安全实害或不可复现，停
 
 投递走 [Bugcrowd ClickHouse](https://bugcrowd.com/engagements/clickhouse)。细则见 `bugcrowd-rules.md`。
 
-1. **描述 + 步骤 + 影响**：漏洞描述、发现位置、复现步骤、潜在影响（报告模板见项目页）
+1. **摘要 + 步骤 + 影响**：漏洞条目、发现位置、复现步骤、已实测或双端代码闭合的直接影响（报告模板见项目页）
 2. **OSS 建议**：Lab setup（server/client 版本、OS、平台）、Additional setup（配置差异）、Exploitation、Outcome、Extra Details（crashlog / PoC / 方法论 / 缓解建议）
 3. **云平台**：自己账号内测试；不碰他人数据；账号用 `@bugcrowdninja.com`
 4. **不写完整武器化 exploit**；验证路径即可

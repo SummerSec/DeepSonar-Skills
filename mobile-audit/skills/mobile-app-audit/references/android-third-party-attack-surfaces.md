@@ -32,7 +32,7 @@
 
 ### 五层框架（入口 → 组件 → 数据 → 网络 → 供应链）
 
-| 层 | 关注 | 第三方场景下的高价值问题 |
+| 层 | 关注 | 第三方场景下的高危漏洞面 |
 | ---- | ------ | -------------------------- |
 | **入口** | Deep Link / App Links / 自定义 scheme / 隐式 Intent / 导出组件拉起 | 参数是否当可信输入进 sink（≠ 仅能唤起） |
 | **组件** | Activity / Service / Receiver / Provider | 未授权敏感界面、绑定、广播触发、Provider 读写 |
@@ -102,7 +102,7 @@
 | Service | exported / 绑定 / foreground | 未授权启动导致敏感操作或数据面 → AE2 |
 | Receiver | exported action、有序广播 | 伪造广播触发敏感逻辑 → AE3 / AB3 |
 | Provider | authority、读写权限、`grantUriPermissions`、`file_paths` | 外部 query/openFile 读敏感或写越界 → AE4 / AC* |
-| 权限与 meta-data | dangerous 权限、推送/地图 key 痕迹 | 痕迹记草稿；有效性验证须授权 |
+| 权限与 meta-data | dangerous 权限、含完整字面量与消费点的推送/地图 key | 排除键名与公开客户端标识；有效性验证须授权 |
 
 ### 陷阱
 
@@ -151,7 +151,7 @@
 
 ### 陷阱
 
-- 仅配置「开启 JS」无外部可控入口 → 通常不够报  
+- 仅配置「开启 JS」无外部可控入口 → 默认不报（须有可控 URL 或 JS 桥调用链）  
 - debug 包 WebView 调试开关混入 release → 记清构建类型（INV16）
 
 ---
@@ -212,7 +212,7 @@
 | 检查项 | 说明 |
 | -------- | ------ |
 | TLS / NSC | cleartext、信任所有证书、错误 TrustManager → AS3 |
-| 证书固定 | 有无 pinning；仅「可 Frida 绕过」通常不够单独成洞 |
+| 证书固定 | 有无 pinning；仅「可 Frida 绕过」默认不报（须在未装攻击者 CA 前提下可窃取或篡改会话） |
 | 鉴权头 / Token | 重放、固定设备码、可预测会话 |
 | 对象级越权 | 改 `userId`/`orderId` 读他人数据（IDOR） |
 | 批量导出 / 未授权管理接口 | 客户端隐藏入口仍打到后端 |
@@ -289,7 +289,7 @@
 | **M4** | Insufficient Input/Output Validation | MASVS-PLATFORM / CODE | AD*、AI*、AF*、AC2/AC3、AW* | 高：Deep Link/WebView/Provider |
 | **M5** | Insecure Communication | MASVS-NETWORK | AS3、明文、错误 TrustManager | 中高：须有窃取/篡改实害 |
 | **M6** | Inadequate Privacy Controls | MASVS-PRIVACY | AS4、过度权限、日志/剪贴板 PII | 中：按项目隐私条款 |
-| **M7** | Insufficient Binary Protections | MASVS-RESILIENCE | 加固/反调试缺失本身通常不报 | 低（第三方 SRC） |
+| **M7** | Insufficient Binary Protections | MASVS-RESILIENCE | 加固/反调试缺失本身默认不报（INV13 / BC-OOS-M2） | 低（第三方 SRC） |
 | **M8** | Security Misconfiguration | MASVS-PLATFORM | Manifest 误配、NSC、备份、debuggable | 配置须连到敏感 sink；入口面→INV26 |
 | **M9** | Insecure Data Storage | MASVS-STORAGE | AS1、AC1、外部存储明文 | 高：本地 Token |
 | **M10** | Insufficient Cryptography | MASVS-CRYPTO | 弱算法/硬编码密钥配合 AS2 | 中：须证明可利用 |
@@ -300,9 +300,9 @@
 
 ## 14. 实操分流顺序（建议）
 
-第三方 Android App 建议 **2–4 小时初筛** 顺序（可与工作流 stage 1–2 并行）：
+第三方 Android App **2–4 小时首轮排查** 顺序（可与工作流 stage 1–2 并行）：
 
-1. **包指纹与 SDK 盘点**（`recon-and-triage.md`）— 标出混合栈与 **出货路径可达** 的 SDK  
+1. **包指纹与可达 SDK 清单**（`recon-and-triage.md`）— 标出混合栈与 **出货路径可达** 的 SDK  
 2. **Manifest 导出面 + Deep Link 全表**（本清单 §4–§5 + `static-manifest.md`）— 标 INV26 候选 vs 待追 sink  
 3. **WebView / Provider / Intent 二次跳转**（§6–§7）— 静态 source→sink  
 4. **本地 Token / 备份 / 日志**（§8）  
