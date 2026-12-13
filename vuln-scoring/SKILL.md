@@ -90,7 +90,7 @@ description: "漏洞评分模块。支持 CVSS v3.1 与 CVSS v4.0（按需加载
 2. 锁定场景：入口、认证、交互、影响边界、利用成熟度
 3. 填该版本全部 Base 指标（见对应文件决策表）
 4. 可选 Temporal（3.1）或 Threat E（4.0）；可选 Environmental
-5. 计算：向量前缀必须与 version 一致；分数用对应官方计算器复核
+5. 计算：向量前缀必须与 version 一致；v3.1 必须执行 `node vuln-scoring/scripts/cvss31.mjs "<vector>"` 确定性算分（或 `--verify <score>` 复核），不得心算；v4.0 用官方计算器复核
 6. score-mapping.md 映射 + 与 definitions severity 做 alignment
 7. 可选 prioritization.md
 8. 若用户要双版本：对另一 version 重复 1–7，写入 cvss_alt
@@ -193,7 +193,7 @@ cvss:
 
 - [ ] 已声明 `version`，且只使用该版本指标集  
 - [ ] 向量前缀与 version 一致；Base 项齐全（3.1→8 项，4.0→11 项）  
-- [ ] `base_score` 与向量不矛盾  
+- [ ] `base_score` 与向量不矛盾（v3.1 已由 `scripts/cvss31.mjs` 验算通过）  
 - [ ] 前提与 AV/PR/UI（及 4.0 的 AT）一致  
 - [ ] 已与 definitions 做 alignment  
 - [ ] 未用 EPSS/SSVC 改写 severity  
