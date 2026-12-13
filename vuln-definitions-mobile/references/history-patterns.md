@@ -5,6 +5,8 @@
 > 纪律：本文件是 **模式归纳**，不是报告清单；案例仅作定级锚点，不替代 `severity-levels.md` 条款。
 > 数据基线：[s7safe/android-h1](https://github.com/s7safe/android-h1) 的 [android.md](https://github.com/s7safe/android-h1/blob/main/android.md) / [IOS.md](https://github.com/s7safe/android-h1/blob/main/IOS.md)（100+ 份 HackerOne 公开报告归纳，对照日 2026-08-30）。
 > 形态 ID 见 `mobile-vuln-types.md`；条款见 `severity-levels.md`。报告号仅用于追溯原始案例，不收录为定级依据。
+>
+> 2026-12-05 对照 `s7safe/android-h1` 的 `main` 标题。场景成立的条件与 Web 相同：终态已经发生。见 `../../vuln-definitions/references/terminal-harm.md`。只看到导出组件、自定义 scheme、明文存储或证书开关，还没有接管、读到非公开数据、执行代码或改掉受保护状态 → 不报（INV26）。
 
 ---
 
@@ -31,6 +33,13 @@
 | **StrandHogg / Task Hijacking** | Reddit #1325649 | AT1 | H（须确认最新版仍受影响，K7） |
 | **混淆代理（Confused Deputy）提权** | Google #1416961 | AT3 | H |
 | **目录遍历 / 任意文件上传** | Grafana #1416959、Nextcloud #1416976 | AF | H2 / H |
+| **intent scheme 进入认证后状态** | android.md「Intent Scheme 认证绕过」族。只打开登录页不报 | AI5 | H3；仅唤起 → INV26 |
+| **Intent 路径读出私有文件** | android.md「Intent Path Traversal / 重定向导致任意文件读取」族 | AI6 | H2 |
+| **PendingIntent 被外部填充后以宿主权限执行** | 形态 AI7。历史表此前未单列 | AI7 | H6 / C3 |
+| **外部指定 Fragment 类名并打开非预期界面** | android.md「Fragment Injection」 | AT2 | H3 |
+| **权限再委托：调用方没有该权限，却经高权限组件完成了操作** | android.md「组件未授权访问与权限重委托」族 | AC4 / AT3 | H3 / H6 |
+| **自定义 TLS 校验关闭或信任全部证书，且已读到会话或令牌** | android.md「不安全 SSL 配置」族。没有读到会话或令牌 → 不报 | AS3 | H5 |
+| **原生 UAF / 堆越界已读到跨边界数据或已执行** | android.md「Use-After-Free / 堆缓冲区溢出」族。本地纯崩溃不报 | AM1 | C4 / H1；crash-only → INV1 |
 
 **方向启示**（Android）：
 
@@ -65,6 +74,8 @@
 | **路径遍历** | Evernote #136306 | IA3 | H2 |
 | **不当认证** | Okta Verify #136276 | IA1 | H |
 | **私有 API 滥用 / 持久化追踪** | Uber #136370 | IA4 | M |
+| **URL Scheme 参数进入 WebView 并执行脚本** | IOS.md「URL Scheme 跨站脚本」族。只打开默认页不报 | IU / IW1 | H |
+| **URL Scheme 参数读出本地文件** | IOS.md「URL Scheme 劫持 / 本地文件泄露」族 | IA3 | H2 |
 
 **方向启示**（iOS）：
 

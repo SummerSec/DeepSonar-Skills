@@ -144,3 +144,18 @@ bounty_eligible: true              # 可选：HackerOne 惯例或 google-android
 - `base_score` 须与向量一致；不确定时宁可省略分数并说明，勿编造  
 - `severity` 仍以 `severity_rule` 定性为准；CVSS 不能单独把 medium 抬进 `wb-*`/`bb-*` 正式报告（OH / Chrome / DB / Mobile 四档由定性条款决定，不靠分数抬档）  
 - 完整流程与按需加载见 `vuln-scoring` 插件  
+
+## 形式化验证证据块（`vulnology`，可选 / 调度器自动核验）
+
+当目标运行在启用 [DeepSonar-Vulnology](https://github.com/SummerSec/DeepSonar-Vulnology) 的 DeepSonar 调度器上时，可在支持 Fact（`body_json.vulnology`）或 Finding（`raw_json.vulnology`）中附加结构化 `vulnology` 块。**Agent 无需在沙箱内运行 Lean**，由 DeepSonar 调度器自动提交 Lean 4 内核校验：试用阶段默认观察兼容模式，向 Hub 与 Agent 透传 `formal_verified`、`reason`、`failed_gates` 与 `correction_hint` 便于决定返工，不阻断原有流程；开启硬门后不通过即打回 `rework`。
+
+```yaml
+vulnology:
+  rule: "finding.gate"   # 或 "claim.gates" | "severity.matrix" | "CWE-125" | "CWE-787" | "CWE-190" | "CWE-362" | "CWE-416" | "CWE-415" | "mech.logic-replay" | "mech.<vuln_type>"
+  expect: "vulnerable"   # 轨迹见证类规则（CWE-362/367/416/415、mech.logic-replay）禁止传 "safe"
+  evidence: {}           # 按所选规则填写结构化前提；缺证据时不得虚构布尔值
+```
+
+- **高频选用**：整条 Finding 门禁与定级复核用 `finding.gate`；数据面规模×敏感度矩阵与 ADJ 调整用 `severity.matrix`；缓冲区越界/算术区间用 `CWE-125`/`CWE-787`/`CWE-190`；并发竞态/UAF/Double-Free/配额重放用 `CWE-362`/`CWE-416`/`CWE-415`/`mech.logic-replay`
+- **前提诚实**：仅填已有真实证据支撑的字段；被调度器拒绝时按返回的 `failed_gates` 与 `correction_hint` 补齐实证或调整档位/分类后重提
+- 完整 34 条规则字段清单见 `DeepSonar-Vulnology` 的 `deepsonar-vulnology list` 与 `DESIGN.md`

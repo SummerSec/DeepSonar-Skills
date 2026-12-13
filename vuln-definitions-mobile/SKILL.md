@@ -58,6 +58,7 @@ description: "移动端（Android App + iOS App）领域漏洞定义指南。定
 ## 定级工作流
 
 ```
+0. 先写终态。终态没发生 → 不报。Android 与 iOS 场景见 `history-patterns.md` 的场景门槛
 1. 攻击者模型：远程（网页 / 深链接诱导）？同设备恶意 App？邻近网络 MITM？还是需已越狱 / root？
 2. asset-scope：目标 App 是否 in-scope？是否目标项目最新支持版本？应用层还是系统层？
 3. terminology.md 认清边界：应用沙箱 / WebView 进程 / Binder IPC；隐式与显式组件语义
