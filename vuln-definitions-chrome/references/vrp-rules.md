@@ -1,121 +1,136 @@
 # Chrome VRP 规则（赏金资格，不定级）
 
-本文件对齐 Chrome Vulnerability Reward Program：**算不算计划资产、能不能投、报告够不够格**。  
-**不定级。** 档位仍以 `severity-levels.md`（[Severity Guidelines](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/severity-guidelines.md)）为准。
+本文件对齐 Chrome Vulnerability Reward Program：**算不算计划资产、能不能投、报告够不够格、怎么申请复核**。  
+**不定级。** 档位仍以 `severity-levels.md`（[Severity Guidelines](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/severity-guidelines.md)）为准；投递打包契约见 `repro-contract.md`。
 
-**权威（实时以官网为准，对照日 2026-08-23）**：
+**权威（实时以官网为准，对照日 2026-12-16）**：
 
 | 用途 | URL |
 |------|-----|
 | 规则与奖金表 | https://bughunters.google.com/about/rules/chrome-friends/chrome-vulnerability-reward-program-rules （短链 https://g.co/chrome/vrp） |
 | 投递入口 | https://bughunters.google.com/report/vrp → 选 **Chrome VRP**（直接打 Chromium tracker **已弃用**） |
 | 习惯 / FAQ | https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/vrp-faq.md |
+| Agent 审计规范 | https://chromium.googlesource.com/chromium/src/+/refs/heads/main/docs/security/security-for-agents.md |
 | AI 是否安全洞 | https://chromium.googlesource.com/chromium/src/+/HEAD/docs/security/faq.md （AI Features） |
-| 2026-04 结构调整 | https://bughunters.google.com/blog/evolving-the-android-chrome-vrps-for-the-ai-era |
+| 2026 规则演进 | 规则页 Summary Changelog（2026-04 移出 S3 并重构奖金表；2026-10 上调内存与非内存安全奖金并宣告全部 4 个 Full Chain 名额已发完） |
 
-**纪律**：不得用奖金表或「全链利用奖金」抬 `severity`。金额会改，现场以规则页为准；下表只作资格与量级对照。  
-**不写**武器化 exploit；完整链 / MiraclePtr bypass 奖金只记「存在、有名额上限」，不写利用步骤。
+**纪律**：不得用奖金表或利用奖金抬 `severity`。金额会改，现场以规则页为准；下表只作资格与量级对照。  
+**不写**武器化 exploit；完整链 / MiraclePtr bypass 奖金只记资格条件与名额状态，不写利用步骤。
 
 ---
 
 ## 1. 与本插件字段的关系
 
-| 问题 | 看哪里 | 字段 |
+| 事项 | 看哪里 | 字段 |
 |------|--------|------|
-| 是不是安全漏洞、哪一档 | `severity-levels.md` + ADJ/INV | `severity` / `severity_rule` |
-| 算不算 Chrome 浏览器资产 | `asset-scope.md` | `chrome_process` 等 |
+| 是不是安全漏洞、哪一档 | `severity-levels.md` + ADJ / INV | `severity` / `severity_rule` |
+| 算不算 Chrome 浏览器资产 | `asset-scope.md` | `chrome_process` / `chrome_sandbox` |
 | 能不能按 **Chrome VRP** 投递领奖 | **本文件** | `vrp_eligible` |
-| 报告怎么写才过机器人/Shepherd | 本文件 §4 + `gates.md` Gate R | — |
+| 报告与复现产物怎么打包过自动门禁 | `repro-contract.md` + `gates.md` Gate R | — |
 
-`severity: low` 仍可写正式 finding；VRP 面板通常只认真看 **High / Critical**，低危/中危不因此改成 `none`。  
-`Security-Impact_None`（未默开启 / 部分用户旗标）**仍定级**，官方写明 **不压奖金**，只是不走 30/60 天 SLO。
+- **S3（`severity: low`）已自 2026-04 起移出 Chrome VRP 范围**：对内仍可写 `severity: low`、`reportable: true`，但 `vrp_eligible: false`。
+- **S2（`severity: medium`）非内存安全漏洞**：自 2026-10 起，带明确修复的 S2 非内存安全漏洞具备 **$2,000 基线奖励** 资格。
+- **`Security-Impact_None`**：未默开启 / 部分用户旗标 / 自研五仓暂缺可达证明，**仍定级**且官方写明原则上不压奖金；但若 PoC 依赖补丁模拟从未向用户下发的配置，面板会按理论缓解降奖。
 
 ---
 
 ## 2. 范围内（资格）
 
-同时满足才标 `vrp_eligible: true`（再叠加 §4 报告质量）：
+同时满足才标 `vrp_eligible: true`（再叠加 §4 报告质量与 `repro-contract.md`）：
 
-1. **产品**：出货 Chrome / Chromium 浏览器（Windows / macOS / Linux / Android；Chrome 里随浏览器出货的组件）。**不是** ChromeOS 系统计划、**不是** Extensions VRP。
-2. **通道**：Stable / Beta / Dev。鼓励 bisect。
-3. **可达**：网页内容，或官方承认的已沦陷 renderer（MojoJS）。出货路径上的三方库（libxml / sqlite / 编解码 / PDFium / Skia 等）须证明 **Chrome 走得到**。
-4. **可复现**：能在 Google 基础设施上复现；内存安全须符号化 ASAN / MTE（或 crash ID）+ MiraclePtr Status。
-5. **安全实害**：见 `gates.md` Gate C。纯崩溃不是资格。
-6. **首次可行动报告**：最小化 PoC、步骤、符号化栈等齐了才算「可行动」。内部工具在报告后 **7 天内**扫到 → 视为已知，无奖。
-7. **未向第三方私下披露**（经纪商 / 非修复目的）。公开讨论须符合 Google 披露惯例。
+1. **档位**：**Critical（S0）、High（S1）或 Medium（S2）**（S3 低危不在 VRP 范围内）。
+2. **产品**：出货 Chrome / Chromium 浏览器（Windows / macOS / Linux / Android / iOS Chrome 自身代码，以及 **ChromeOS 与 Fuchsia 上的 Chrome 浏览器组件**）。**不是** ChromeOS 系统计划、**不是** Extensions VRP。
+3. **通道**：影响活跃发布通道 **Stable / Beta / Dev**，且在 **HEAD** 仍可复现；满额奖励要求在最新 64 位 OS 与支持平台上复现。鼓励 bisect。
+4. **可达与上游平行上报**：网页内容，或合法已沦陷 renderer（MojoJS）。出货路径上的三方库（PDFium / Skia / libxml / sqlite）与用户态 GPU/媒体驱动（Mesa / Mali / PowerVR / Intel iHD）须证明 **Chrome 走得到**；**属 Google 外部维护的项目/厂商驱动，必须由报告者平行上报上游**（未平行上报上游可能不享全额奖励；iOS 纯 WebKit 漏洞未报 Apple 无奖）。
+5. **可复现与安全实害**：能在 Google 基础设施上稳定复现；内存安全须符号化 ASAN / MTE（含 MiraclePtr Status）或 `chrome://crashes` ID；安全实害见 `gates.md` Gate C。
+6. **MiraclePtr 状态**：`NOT PROTECTED` 直接合格；`NEEDS MANUAL ANALYSIS` 按待定级安全漏洞跟进（若后续人工判定受保护则转功能缺陷且无奖）；`PROTECTED` 不在普通 UAF 范围内（仅走 §8 MiraclePtr Bypass 专项）。
+7. **首次可行动报告**：最小化 PoC、步骤、符号化栈齐备才算「可行动」。内部工具在报告后 **7 天内**扫到 → 视为已知，无奖。
+8. **负责任披露**：未向第三方（经纪商 / 非修复目的）私下披露，未在修复推送给用户前提前公开。
 
-也可评、但常标 `security_impact: none` 仍可能有奖：
+也可评、常标 `security_impact: none` 仍可具资格：
 
 - 已推给部分用户的旗标 / 源试用 / 未默认功能（**例外**：V8 `--experimental` 专属）
-- 未沙箱 GPU 驱动 / Mesa / Mali 等，须证明从 Chrome（常是 renderer）触发
+- Chromium 自研五仓（ANGLE、BoringSSL、Dawn、V8、WebRTC）在满足对应 `SECURITY.md` 时的报告
+- WebNN：仅当启用编译 utility 进程与沙箱 LiteRT 运行时（`webnn::IsWebNNUnsafe()` 返回 `false`）
 
 ---
 
 ## 3. 范围外 / 无奖（常见）
 
-| 情况 | 本插件 |
-|------|--------|
+| 情况 | 本插件处理 |
+|------|------------|
+| **Low 严重度（S3）** | 仍可对内定级 `severity: low`；**`vrp_eligible: false`**（自 2026-04 移出计划） |
 | HEAD / Trunk 落地未满约 **7 天** | 可对内定级；`vrp_eligible: false` |
 | 只在 Canary / 本地自编译 / 测试二进制上成立 | 范围外或对内 |
-| V8 **Experimental** 专属、SwiftShader、WebNN 未出货加固、`--single-process`、弹出不安全提示的 unsafe 旗标 | `vrp_eligible: false`；仍可对内定级并标 `security_impact: none`（ADJ7） |
-| MiraclePtr `PROTECTED` | **非安全**（INV1）；bypass 奖金另见 §8，不是把 PROTECTED 当洞报 |
-| 纯理论 / 静态分析无演示 | 不可行动，WontFix |
-| 站点自己的 XSS、隐私指纹、物理本机、无安全决策 UI 骗 | INV，不是 VRP |
-| iOS 上 **仅 WebKit** 的洞 | 走 Apple；本插件主模型外。Chrome iOS 壳自身实现另论 |
-| ChromeOS 系统（登录、verified boot、`chronos`→root） | **ChromeOS VRP**，不是本计划 |
+| V8 `--experimental` 专属、SwiftShader、6 个关沙箱旗标、`--single-process`、含 `unsafe` 警告旗标、`is_debug=true`、ASAN+DCHECK 混编、`LD_PRELOAD` | `vrp_eligible: false`；禁用配置走 INV25 |
+| WebNN 不满足 `webnn::IsWebNNUnsafe() == false`（未启沙箱编译进程与 LiteRT） | `vrp_eligible: false` |
+| MiraclePtr `PROTECTED` | **非安全**（INV1）；绕过机制另走 §8，不得把 `PROTECTED` 当普通洞报 |
+| 纯理论 / 静态分析无 PoC 演示 | 不可行动，WontFix，不占首报资格 |
+| 站点自身 XSS、隐私指纹、物理本机、无安全决策 UI 欺骗（含打印页眉/页脚）、`libc++` 越界、V8 堆沙箱只读 | INV，不是 VRP |
+| iOS 上 **仅 WebKit** 且未平行上报 Apple 的漏洞 | 不具 Chrome VRP 资格；应先报 Apple |
+| ChromeOS 系统（登录、verified boot、`chronos`→root） | **ChromeOS VRP**（注意区分 ChromeOS 上的 Chrome 浏览器组件） |
 | 扩展商店 / 扩展 API 专项 | **Chrome Extensions VRP** |
-| 用 unittest / `browser_tests` / 自定义 harness / CDP 包一层当唯一证据 | 无奖，须 `chrome` / `d8` / `pdfium_test` + 文件 PoC |
+| 用 unittest / `browser_tests` / 自定义 harness / CDP 包一层当唯一证据 | 无奖；须 `chrome` / `d8` / `pdfium_test` / `inspector-test` + 独立 PoC 附件 |
 
-面板对奖金有最终裁量；低于基线的报告会降奖或零奖，反复提交可封号。
-
----
-
-## 4. 报告质量基线（2026-03 起更严）
-
-过不了这一节 → 即使洞是真的，也按不可投递 / 降奖处理。
-
-- **短、只写已证明的安全问题**。不要把 UAF 和安全 CHECK 崩溃写在同一份里（机器人会关）。
-- **附件**：`poc.html` / `index.html` 等**单独文件**；禁止整包 zip/tar；禁止外链站点或外链视频当唯一 PoC。
-- 示例 HTTP 服务 **只许 Python**，且不要要求 root。
-- 内存安全：符号化 ASAN，含全部 additional information；用 Chrome 标准缓解/加固旗标编出来的 sanitizer。
-- 已沦陷 renderer：**MojoJS**。补丁须解释为何 MojoJS 不够，且带 `--type=renderer` 进程守卫。
-- **不要**自定义 harness、改 `browser_tests`、用 CDP/调试器包一层跑 Chrome。
-- 受控读/写：首报就附 `vrp-flag.json` + `poc-asan.html` + `poc.html`，走官方 `vrp_flags`；只接受已发布 Stable/Beta/Dev；不接受 Canary/本地编、补丁 renderer、多文件多服务器。支持 OS 以 FAQ 为准（对照日：Win11 x64/ARM64、最新 macOS ARM64、Debian stable + Wayland x64/ARM64）。
-- 空首评 / 占坑单会被关，可导致账号暂停。
-- **AI 代写报告**：须人工验证威胁模型 + 可达 + PoC/ASAN。批量低质量 AI 报告按刷屏封号。
-
-公开：多数安全 bug 在标 Fixed（合入 main）后约 **14 周**自动公开（Chromium Issue Tracker，不是 bughunters 个人页）。
+面板对奖励有最终裁量；低于基线的报告降至 Below baseline（`$1,000`）或零奖，反复低质提交可封号。
 
 ---
 
-## 5. 内存安全奖金形态（摘要，不定级）
+## 4. 报告质量基线、披露周期与决策规则
 
-对照 2026-04 结构调整：基线约 **$500**，再按落点 × 网页/MojoJS/补丁 renderer × ASAN 读/写/受控 r/w 乘。  
-**完整乘数与金额以规则页表格为准。** 下面只记本插件用得着的资格含义：
+投递打包细则见 [`repro-contract.md`](repro-contract.md)。核心硬规则：
 
-| 形态 | 资格要点 | 条款倾向（定级另走） |
-|------|----------|----------------------|
-| 网页 → browser / 未沙箱 network / GPU | 须网页可达、可靠、未被缓解 | C1 / C2 / H6 |
-| 已沦陷 renderer → 高权进程 | MojoJS；补丁 renderer 档更低且受控 r/w 常无效 | H4 / H5 / H8 |
-| renderer / 已沙箱进程 ASAN | 小 OOB 读 / use-after-poison 常按 Read；其它写、UAF、指针宽读常按 Write | H1 / L1 / L2 |
-| V8 逻辑 / **V8 sandbox** | 引擎内沙箱，**不是** OS 沙箱。bypass 报告须按官方 d8 旗标（如 `--sandbox-testing`），标题标 `[V8 Sandbox Bypass]` | H2 / 见类型 M8a |
-| 须重交互、装扩展、关浏览器/毁 profile、异常旗标、纯竞态 | 常封顶基线奖 | ADJ2 / ADJ3 / L3–L6 |
-
-须 **未缓解** 才拿满额。MiraclePtr PROTECTED = 已缓解 = 非安全，不是「降奖的内存洞」。
+- **Agent 报告规范**：使用 AI / Agent 辅助审计时，必须遵守 `security-for-agents.md` 与组件 `SECURITY.md`，附 **`repro.json`（v1）**，正文 **≤ 8,000 字符**、**剥离 CVSS**，投递前用 `vuln-report-check` 自检（不粘贴 checker 输出）。
+- **短、单聚焦、扁平附件**：只写已证明的安全漏洞，不混写 UAF 与安全 CHECK；独立上传 `poc.html` / `index.html` / `poc.js` / `server.py`（仅 Python）/ `poc.mp4`（UI 类必附）；禁 zip/tar、禁外链、禁 Restricted 附件。
+- **首报一次性完整**：普通 VRP 裁定**仅基于首次提交至修复完成前**提供的信息。修复关闭或面板裁定后再补普通 PoC / 新信息，不触发重评（仅允许事后补全链 exploit 申请剩余名额）。
+- **不可行动单与重复单共享奖励**：早期纯静态 / 缺关键复现材料的占坑单会被后提交的可行动报告反超为 canonical report；若后提交的高质量重复单产物被安全团队或工程师**实际采纳**以推进复现/根因/修复，面板可在两份报告间拆分共享奖励（仅时间接近但未被采纳的不适用）。
+- **自动公开周期（已缩短）**：多数安全 bug 在标 Fixed（修复合入 main）后约 **30 天**自动移除访问限制并公开（附件一并公开，勿标 Restricted）。`SecurityEmbargo` 仅用于永不应公开的极少数特例且须书面理由。
+- **CVE 与奖励解耦**：拿到 CVE 后若复查确认无安全实害，Chrome 通常不撤销 CVE 但仍不发奖。
 
 ---
 
-## 6. 其它漏洞类（奖金量级，不定级）
+## 5. 内存安全奖金形态（2026-10 口径摘要，不定级）
 
-规则页对「能证明用户危害」的非纯内存类另设上限（对照日，**以官网为准**）：
+2026-10 更新：内存安全基线为 **`$2,000`**（Below baseline 为 `$1,000`），须在 Google 基础设施稳定复现且未缓解；无对应 harness、需重交互、装特定扩展、关浏览器/毁 profile、异常旗标、纯竞态或中度缓解（S2）均封顶基线 `$2,000`。  
+**完整乘数与金额以官网实时表格为准。**
 
-| 类 | 量级（约） | 本插件条款 |
-|----|------------|------------|
-| UXSS / Site Isolation 绕过 | 可至约 $10k | H9–H11 |
-| 用户信息泄露、LPE、omnibox 源完全可控、Web 平台提权 | 可至约 $5k | H12 / H13 / M8 等 |
-| 未单列但有用户危害 | 面板按危害与报告质量裁量 | 仍须先定级 |
+| 进程与路径 | Reads / Crashes [1] | Writes / UAF [2] | 受控 Read [3] (`--vrp-flags`) | 受控 Write [3] (`--vrp-flags`) |
+|------------|---------------------|------------------|-------------------------------|--------------------------------|
+| **Browser / Network / GPU（网页直达）** | x2: `$4,000` | x5: `$10,000` | x5: `$10,000` | x10: `$20,000` |
+| **Browser / Network / GPU（MojoJS）** | x1: `$2,000` | x3: `$6,000` | x4: `$8,000` | x5: `$10,000` |
+| **Browser / Network / GPU（补丁 renderer）** | x1: `$2,000` | x2: `$4,000` | N/A | N/A |
+| **Browser / Network / GPU（中度缓解 S2）** | x1: `$2,000` | x1: `$2,000` | N/A | N/A |
 
-只报「可能」「布局像能读」而无受控原语或可演示跨源/权限后果 → 不够格。
+| 其它进程 | Reads / Crashes [1] | Writes & UAF [2] | V8 logic [5] | V8 sbox [6] |
+|----------|---------------------|------------------|--------------|-------------|
+| **Renderer** | x1: `$2,000` | x2: `$4,000` | x1: `$2,000` | x2: `$4,000` |
+| **其它已沙箱进程 & 中度缓解（S2）** | x1: `$2,000` | x1: `$2,000` | x1: `$2,000` | N/A |
+
+关键口径注记：
+
+- `[1]` Reads / Crashes 含小尺寸读、小 ASAN 读、ASAN use-after-poison、无符号 MTE、纯 Chrome 内 MTE、crash / tombstone / debugger 报告。`CHECK` 与 MiraclePtr `PROTECTED` 不合格。
+- `[2]` Writes 仅含指针宽度 ASAN READ、完整符号化 ASAN 写与 UAF（含全部 additional information）；非 Chromium 代码（如用户态 GPU 驱动）中完整符号化的 MTE 写亦按 Writes 计。
+- `[3]` **受控读/写排他性**：**严格仅认 `--vrp-flags`（首报附 `vrp-flag.json` + `poc-asan.html` + `poc.html`）**，不认其它形式的寄存器或内存地址控制演示；且仅打已发布 Stable / Beta / Dev，不接受 Canary、本地编译、补丁 renderer、多文件多服务器。
+- `[5]` V8 非内存安全、错误值与类型混淆 DCHECK 归入 V8 logic（须带 `--run-as-security-poc`）。
+- `[6]` V8 堆沙箱绕过须演示沙箱外写、标题含 `[V8 Sandbox Bypass]`、带 `--run-as-sandbox-security-poc`。
+- **`d8` 边界**：高档 RCE / exploit 演示必须在**已发布 Chrome 默认配置**上完成，不认 `d8` 或关闭 `v8_enable_sandbox`。
+
+---
+
+## 6. 非内存安全漏洞类（2026-10 口径摘要，不定级）
+
+须清晰演示对用户的真实危害与可利用路径（**以官网实时表格为准**）：
+
+| 类 | 高影响量级（约） | 本插件条款 |
+|----|------------------|------------|
+| UXSS / Site Isolation 绕过 | 可至 `$10,000` | H9–H11 |
+| **逻辑沙箱逃逸**（非内存安全类，网页直达享满额） | 可至 `$10,000` | H4 / H17 等逻辑出沙箱 |
+| 用户信息泄露 / LPE / 可交互 omnibox URL 欺骗 / Web 平台提权 | 可至 `$5,000` | H12 / H13 / M8 / M12 等 |
+| **任意带明确修复的 S2（Medium）非内存安全漏洞** | **统一基线 `$2,000`** | M5–M9 / M12–M17 |
+
+- 仅报「可能」而无实证跨源/权限后果 → 不够格。
+- **补丁奖与 Bisect 说明**：Patch Reward 要求研究者**亲自在 Gerrit 上传并合入**高质量修复补丁，仅在评论附 `.patch` 不算；2026 新表已无独立固定 bisect 叠加奖（bisect 作为报告完整度综合考量）。
+- **Fuzzer 托管奖金**：先用常规流程提交 3 个未与内部工具重复的有效漏洞，接入 ClusterFuzz 托管后每个内存安全洞另加 `$2,000`（须未被内部 fuzzer 在 48 小时内撞车）。
 
 ---
 
@@ -127,34 +142,54 @@ Chrome 把误导、未对齐、不安全的**模型输出本身**不当漏洞（
 
 | ID | 类型 | 是 | 不是 |
 |----|------|----|------|
-| A1 | **Rogue Actions** | 间接触发，改受害者账号/数据，有安全后果（未预期付款、删号、实质性损坏） | 自己会话里越狱、让模型说脏话/违法内容 |
+| A1 | **Rogue Actions** | 间接触发，改受害者账号/数据，有安全后果（未预期付款、删号、实质性损坏） | 自己会话越狱、让模型说脏话/违法内容 |
 | A2 | **敏感数据外带** | 把受害者 SPII/PII/跨站敏感数据送到攻击者可控处，且无有效确认 | 系统提示词套话、无敏感数据的 preamble |
 | A3 | **AI 表面 XSS** | 可信 AI UI 上下文执行脚本（须消毒失败的演示） | 用 DevTools 往可信面硬塞代码 |
 
-奖金按影响 × 可扩展/可靠（对照日 Rogue 高影响+可靠可至约 $20k，外带约 $10k）。可附 ASR 数据拿小额可靠度奖。须新会话录像 + 附件；有 Gemini 会话则分享会话与模型版本。
+奖金按影响 × 可扩展/可靠（对照日 Rogue 高影响+可靠可至 `$20,000`，外带可至 `$10,000`；诚实附 ASR 数据可享 `$1,000` 可靠度奖）。须新会话录像 + 附件；有 Gemini 会话则分享会话与模型版本。  
+**端侧 AI 原生 C++ 内存安全（A4）** 走 §5 内存安全表，不走本节；若模拟从未下发的模型配置，面板会按理论缓解降奖。
 
-**非安全 / 非本计划**（INV19）：越狱、幻觉、自己输入导致不当输出、拷贝粘贴提示词、仅控制输出措辞、不可见页面内容影响输出、点了才泄露的链接、合规/IP。后端滥用走 Google Abuse / Google VRP，不走 Chrome VRP。
-
----
-
-## 8. 利用奖金（不改档）
-
-2026 年起部分旧「RCE / 任意 r/w」附加奖已收束。仍可能存在、且 **有年度名额上限** 的包括：
-
-- **完整链**（最新 64 位 OS、硬件缓解开、Stable/Beta、从网页内容）：高额；须 MojoJS 则较低一档
-- **MiraclePtr bypass**（新颖手法；直接吃 zapped `\xef` 字节不算新）
-
-这只改修复优先级与奖金，**不改** `severity`。本插件 **不写** 利用链、不写 bypass 手法。有利用要后补时，走官方 exploit 评估热表，且须打已发布构建。
+**非安全 / 非本计划（INV19）**：越狱、幻觉、对齐、自己输入不当输出、拷贝粘贴提示词、仅控制输出措辞、不可见页面内容仅影响输出、点了才泄露的链接、合规/IP。后端滥用走 Google Abuse / Google VRP。
 
 ---
 
-## 9. 现场怎么填
+## 8. 利用奖金与 MiraclePtr 绕过专项（不改档）
+
+以下专项**只改奖金，不改 `severity`**；本插件不写武器化利用链或绕过步骤：
+
+1. **Full Chain Exploit Bonus（当前名额已发完）**：
+   - 2026-04 起的 4 个名额（网页直达 `$250,000` / MojoJS `$200,000`）**已于 2026-10-16 全部发完**，新提交目前不享全链奖（待官网另行开放）。
+   - **隐性硬前提**：即使后续重开，**全链中的每一个组件都必须是 Google 此前未知的新漏洞**；绕过既有 GPU/ANGLE 规避补丁去打已知底层驱动漏洞，仅按新规避绕过单洞给基础奖，不享全链奖。
+   - **提交方式**：先逐个独立提交链中每个单洞，再新建汇总单串联全链并附视频/日志与精确硬件/OS/Chrome 版本，加 `Security-Request-Exploit-Assessment` 热表。
+2. **MiraclePtr Bypass Reward（上限 4 名额）**：
+   - 完整新颖绕过手法奖金 **`$250,128`**（附带新颖非 renderer UAF 与功能 exploit 可叠加）。
+   - 必备 4 项材料：① 原受保护 UAF 链接或新 UAF 完整报告；② BRP-ASAN 输出 `MiraclePtr Status: PROTECTED` 证明；③ Release 构建二阶原语（受控写或指令指针控制）PoC；④ 完整绕过技术文档。
+   - 直接复用已知 zapped `\xef` 字节值不算新颖绕过手法，但首次构造新颖二阶原语 PoC 另有 `$70,000–$90,000` 档（带功能 exploit `$85,000–$250,000`）。
+   - 注意：依赖合成放大器（synthetic amplifier）或辅助 DoS（如 Crashpad 管道阻塞）时，须在报告中明确区分「已修复的 BRP 护栏绕过本身」与「辅助 DoS」，避免被面板误判为纯 DoS（`bug`）。
+
+---
+
+## 9. 官方自助复核与状态推进热表
+
+对定级、赏金、关闭状态或利用补交有异议时，先在 issue 评论给出具体技术/规则依据，再添加对应官方热表（无权限时请 Chromium 团队成员代加）：
+
+| 热表名 | 热表 ID | 用途 |
+|--------|---------|------|
+| `Security-Severity-Reassessment-Request` | `8059196` | 对 S0–S3 定级提出复核（安全团队每周审核） |
+| `Security-VRP-Reassessment-Request` | `8186354` | 对 `reward-ineligible` 或赏金档位提出复核（VRP 面板定期审核；重评基于初报材料） |
+| `Security-Fixed-Issue-Request` | `8059017` | 修复合入超过 1 周仍未标 Fixed 时催办关闭（须附定位修复 CL 的 bisect 证据） |
+| `Security-Request-Exploit-Assessment` | `8186895` | 事后补交全链 exploit 演示请求评估（须打已发布构建） |
+
+---
+
+## 10. 现场怎么填
 
 ```
-过 Gate T/S/P/D/C/R 且非 INV
-  ├ 定级 → severity + severity_rule
+过前置 0 + Gate T/S/P/D/C/R1–R9 且非 INV
+  ├ 对内定级 → severity + severity_rule + miracleptr
   ├ 对照本文件 §2–§4
-  │    ├ 通道/7 天/排除旗标/报告质量不过 → vrp_eligible: false（仍可 reportable）
+  │    ├ S3 / 通道不符 / HEAD 未满 7 天 / 排除旗标 / WebNN Unsafe / 未平行报上游 / 质量不过 → vrp_eligible: false（仍可对内 reportable）
   │    └ 全过 → vrp_eligible: true
-  └ 金额：打开规则页，不要背本文件数字
+  ├ 对外投递 → 按 repro-contract.md（Gate R10）打包 repro.json、剥离 CVSS、正文 ≤ 8,000 字符、跑 vuln-report-check
+  └ 金额：打开规则页核实时表格，不得背本文件数字
 ```
