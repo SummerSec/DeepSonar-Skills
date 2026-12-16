@@ -8,7 +8,7 @@
     {
       "name": "vuln-definitions",
       "description": "漏洞定义模块：每类漏洞定义与严重/高危/中危/无危害判定标准（白盒黑盒共用）；OpenHarmony 系统类加载 references/openharmony.md；Chrome / Chromium 加载 references/chromium.md；数据库（ClickHouse 等 DBMS / 数据库云平台）加载 references/database.md；移动端（Android / iOS App）加载 references/mobile.md（**摘要索引**，权威条款见 vuln-definitions-mobile；项目规则见其 google-android-devices-rules.md）。",
-      "version": "0.5.5",
+      "version": "0.5.6",
       "source": "./vuln-definitions"
     },
     {
@@ -19,8 +19,8 @@
     },
     {
       "name": "vuln-definitions-chrome",
-      "description": "Chrome / Chromium 浏览器漏洞定义：官方四档（S0–S3）与缓解/非安全条款，外加进程沙箱、Site Isolation、浏览器形态与 Chrome VRP 资格（不定级）。",
-      "version": "0.1.6",
+      "description": "Chrome / Chromium 浏览器漏洞定义：官方四档（S0–S3）、两级缓解与非安全条款，外加进程沙箱、Site Isolation、浏览器形态、security-for-agents 边界、Chrome VRP 资格与 repro.json 投递契约（不定级）。",
+      "version": "0.1.7",
       "source": "./vuln-definitions-chrome"
     },
     {
