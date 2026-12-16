@@ -103,7 +103,7 @@ chrome_class: P2                   # 浏览器形态 ID，如 P1 / M3a / W2 / I1
 chrome_process: renderer           # browser | renderer | gpu | network | utility | kernel | other
 chrome_sandbox: sandboxed          # unsandboxed | sandboxed | platform_dependent
 security_impact: stable            # stable | beta | dev | head | none
-miracleptr: not_protected          # protected | not_protected | n/a
+miracleptr: not_protected          # protected | needs_manual_analysis | not_protected | n/a
 vrp_eligible: true                 # 可选：对照 vrp-rules.md；false 仍可 reportable
 
 # 数据库类（用 vuln-definitions-db 时必填）
